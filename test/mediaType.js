@@ -181,6 +181,13 @@ describe('negotiator.mediaTypes()', function () {
     })
   })
 
+  it('should handle a long run of commas inside an unterminated quoted string', function () {
+    var accept = '"' + ',""'.repeat(5430)
+    var negotiator = new Negotiator({ headers: { accept: accept } })
+
+    assert.deepEqual(negotiator.mediaTypes(), [])
+  })
+
   whenAccept('text/plain, application/json;q=0.5, text/html, */*;q=0.1', function () {
     it('should return text/plain, text/html, application/json, */*', function () {
       assert.deepEqual(this.negotiator.mediaTypes(), ['text/plain', 'text/html', 'application/json', '*/*'])
