@@ -464,6 +464,76 @@ describe('negotiator.mediaTypes(array)', function () {
   })
 })
 
+describe('negotiator.mediaType(function)', function () {
+  whenAccept('application/vnd.api+json; ext=bulk', function () {
+    it('should match a parameterless type via callback returning true', function () {
+      var negotiator = this.negotiator
+      assert.strictEqual(
+        negotiator.mediaType(function (mt) { return mt.type === 'application' && mt.subtype === 'vnd.api+json' }),
+        'application/vnd.api+json; ext=bulk'
+      )
+    })
+
+    it('should use a string returned by the callback', function () {
+      var negotiator = this.negotiator
+      assert.strictEqual(
+        negotiator.mediaType(function (mt) { return mt.params.ext === 'bulk' && 'application/vnd.api+json' }),
+        'application/vnd.api+json'
+      )
+    })
+
+    it('should skip media ranges the callback rejects', function () {
+      var negotiator = this.negotiator
+      assert.strictEqual(negotiator.mediaType(function () { return false }), undefined)
+      assert.deepEqual(negotiator.mediaTypes(function () { return false }), [])
+    })
+  })
+
+  whenAccept('application/vnd.fubar; v=9, application/vnd.fubar; v=3;q=0.5', function () {
+    it('should let the callback restrict by parameter value', function () {
+      var negotiator = this.negotiator
+      var preferred = negotiator.mediaType(function (mt) {
+        return mt.type === 'application' && mt.subtype === 'vnd.fubar' && parseInt(mt.params.v || 0, 10) < 5
+      })
+      assert.strictEqual(preferred, 'application/vnd.fubar; v=3')
+    })
+  })
+
+  whenAccept('text/html;q=0.5, application/json', function () {
+    it('should return callback results in client preference order', function () {
+      var negotiator = this.negotiator
+      assert.deepEqual(
+        negotiator.mediaTypes(function () { return true }),
+        ['application/json', 'text/html']
+      )
+    })
+  })
+
+  whenAccept('text/html;level=1;q=0.7', function () {
+    it('should pass parsed type, subtype, params and q to the callback', function () {
+      var negotiator = this.negotiator
+      var seen = []
+      negotiator.mediaTypes(function (mt) {
+        seen.push(mt)
+        return true
+      })
+      assert.deepEqual(seen, [{
+        type: 'text',
+        subtype: 'html',
+        params: { level: '1' },
+        q: 0.7
+      }])
+    })
+  })
+
+  whenAccept('*/*', function () {
+    it('should return */* when the callback accepts everything', function () {
+      var negotiator = this.negotiator
+      assert.strictEqual(negotiator.mediaType(function () { return true }), '*/*')
+    })
+  })
+})
+
 function createRequest(headers) {
   var request = {
     headers: {}

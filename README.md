@@ -61,6 +61,24 @@ Returns an array of preferred media types ordered by the client preference.
 Returns an array of preferred media types ordered by priority from a list of
 available media types.
 
+##### mediaType(fn) and mediaTypes(fn)
+
+Pass a callback function to inspect each media type from the `Accept` header
+in preference order. The callback receives an object with the parsed `type`,
+`subtype`, `params` and `q` values of the media range. Return a string to use
+it as the resulting media type, return `true` to use the full media type
+(including its parameters), or return a falsy value to skip the media range.
+This allows negotiating on media type parameters, which the list form cannot
+express (see #35):
+
+```js
+negotiator.mediaType(function (mt) {
+  return mt.type === 'application' && mt.subtype === 'vnd.fubar' && parseInt(mt.params.v || 0, 10) < 5
+})
+// -> 'application/vnd.fubar; v=3' for an
+//    'Accept: application/vnd.fubar; v=9, application/vnd.fubar; v=3;q=0.5' header
+```
+
 ### Accept-Language Negotiation
 
 ```js
