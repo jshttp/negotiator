@@ -432,6 +432,27 @@ describe('negotiator.mediaTypes(array)', function () {
     ))
   })
 
+  whenAccept('text/*, text/html;q=0;vendor="one,two"', function () {
+    it('should let an explicit exclusion override the wildcard', mediaTypesNegotiated(
+      ['text/html', 'text/plain'],
+      ['text/plain']
+    ))
+  })
+
+  whenAccept('application/json, TEXT/*;Q=0.5;vendor="one,two"', function () {
+    it('should ignore parameters after the quality value', mediaTypesNegotiated(
+      ['text/html', 'application/json'],
+      ['application/json', 'text/html']
+    ))
+  })
+
+  whenAccept('text/html;level="a;q=0,b";q=0.5;1=extension', function () {
+    it('should keep media parameters before the quality value', mediaTypesNegotiated(
+      ['text/html', 'text/html;level="a;q=0,b"'],
+      ['text/html;level="a;q=0,b"']
+    ))
+  })
+
   whenAccept('text/html;level=2;q=0.1, text/html;level=1, text/html;q=0.5', function () {
     it('should prefer text/html;level=1, text/html, text/html;level=2', mediaTypesNegotiated(
       ['text/html;level=1', 'text/html;level=2', 'text/html'],
