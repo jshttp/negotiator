@@ -368,6 +368,13 @@ describe('negotiator.mediaTypes(array)', function () {
     ))
   })
 
+  whenAccept('text/html;foo=""', function () {
+    it('should distinguish an empty parameter from an absent parameter', mediaTypesNegotiated(
+      ['text/html', 'text/html;foo=""', 'text/html;foo=bar'],
+      ['text/html;foo=""']
+    ))
+  })
+
   whenAccept('text/html;foo=";level=2;"', function () {
     it('should not accept text/html;level=2', mediaTypesNegotiated(
       ['text/html;level=2'],
