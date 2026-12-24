@@ -356,6 +356,27 @@ describe('negotiator.mediaTypes(array)', function () {
     ))
   })
 
+  whenAccept('text/plain;format=flowed, text/plain;format=flowed;delsp=yes;q=0', function () {
+    it('should honor an exclusion with more matching parameters', mediaTypesNegotiated(
+      ['text/plain;delsp=yes;format=flowed', 'text/plain;format=flowed'],
+      ['text/plain;format=flowed']
+    ))
+  })
+
+  whenAccept('text/html;level=1, text/html;level=1;foo=*;q=0', function () {
+    it('should not count a wildcard parameter the offer does not have', mediaTypesNegotiated(
+      ['text/html;level=1', 'text/html;level=1;foo=bar'],
+      ['text/html;level=1']
+    ))
+  })
+
+  whenAccept('text/plain;format=flowed;delsp=yes;q=0.3, text/plain;format=flowed, text/html;q=0.5', function () {
+    it('should use the quality of the more specific range before sorting offers', mediaTypesNegotiated(
+      ['text/plain;format=flowed;delsp=yes', 'text/html', 'text/plain;format=flowed;delsp=no'],
+      ['text/plain;format=flowed;delsp=no', 'text/html', 'text/plain;format=flowed;delsp=yes']
+    ))
+  })
+
   whenAccept('text/html;level=1;foo="bar"', function () {
     it('should accept text/html;level=1;foo=bar', mediaTypesNegotiated(
       ['text/html;level=1;foo=bar'],
