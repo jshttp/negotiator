@@ -20,6 +20,8 @@ function createNegotiator(accept) {
 describe('Accept header', () => {
   const simple = createNegotiator('text/html, application/json;q=0.5, */*;q=0.1')
   const complex = createNegotiator(complexAccept)
+  const wildcard = createNegotiator('*/*')
+  const largeList = Array.from({ length: 1000 }, (_, i) => 'application/example-' + i)
   const commas = createNegotiator('x;p="' + ','.repeat(100_000) + '"')
 
   bench('parse a simple header', () => {
@@ -36,6 +38,10 @@ describe('Accept header', () => {
 
   bench('negotiate provided media types', () => {
     complex.mediaTypes(providedMediaTypes)
+  })
+
+  bench('negotiate a large list of media types against a wildcard', () => {
+    wildcard.mediaTypes(largeList)
   })
 
   bench('select the preferred media type', () => {
